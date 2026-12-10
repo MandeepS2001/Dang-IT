@@ -88,6 +88,7 @@ export async function deleteDeviceProfile(profileId: string): Promise<void> {
 }
 
 export class LocalRepository {
+  readonly mode = "local" as const;
   constructor(private db: IDBPDatabase, public readonly profileId: string) {}
 
   async all<K extends CollectionName>(name: K): Promise<CollectionMap[K][]> {

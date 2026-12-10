@@ -223,7 +223,9 @@ export function suggestPriorities(input: {
   if (input.physioActive) add("Complete your prescribed exercises", "Your clinician's programme is active.");
   if (input.nutritionOn && goalTitles.some((g) => g === "weight" || g === "strength" || g === "nutrition")) add("Eat enough protein across the day", "Supports your strength/nutrition goals.");
   if (input.workday && goalTitles.some((g) => g === "movement" || g === "energy" || g === "mobility")) add("Take a couple of movement breaks", "Workdays with lots of sitting or driving.");
+  if (goalTitles.includes("energy")) add("Move comfortably for a few minutes, ideally outdoors", "More energy is one of your goals.");
   if (goalTitles.includes("sleep")) add("Begin winding down on time", "Sleep is one of your goals.");
+  if (goalTitles.includes("rehab") && !input.physioActive) add("Note any symptoms to share with your clinician", "Supporting your physiotherapy is one of your goals.");
   if (!input.workday) add("Spend some time doing something you enjoy", "It's a day off.");
   if (!p.length) add("Do one thing that makes today feel worthwhile", "Your definition of a good day is yours.");
   return p.slice(0, 5);
