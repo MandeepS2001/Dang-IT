@@ -20,6 +20,7 @@ function useApplyAppearance() {
     root.dataset.contrast = settings?.contrast ?? "standard";
     root.dataset.motion = settings?.reducedMotion ?? "system";
     root.dataset.accent = settings?.accent ?? "lime";
+    root.dataset.privacy = settings?.privacyMode ? "on" : "off";
     root.style.setProperty("--text-scale", String(settings?.textScale ?? 1));
   }, [settings]);
 }
@@ -73,7 +74,8 @@ export function Shell({ children }: { children: ReactNode }) {
   if (pathname === "/onboarding") return <main className="min-h-dvh">{children}<Toaster /></main>;
 
   const minimum = store.settings?.minimumDay.active;
-  const primaryMobile = [NAV[0], NAV.find((n) => n.href === "/fuel")!, NAV.find((n) => n.href === "/strong")!].filter((n) => items.includes(n));
+  const shortcutHrefs = store.settings?.shortcuts?.length ? store.settings.shortcuts : ["/", "/fuel", "/strong"];
+  const primaryMobile = shortcutHrefs.map((h) => items.find((n) => n.href === h)).filter((n): n is NonNullable<typeof n> => Boolean(n)).slice(0, 3);
 
   const navList = (
     <nav aria-label="Main" className="flex flex-col gap-5">

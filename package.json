@@ -19,6 +19,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
     "@supabase/supabase-js": "^2.120.0",
     "geist": "^1.9.2",
     "idb": "^8.0.4",

@@ -31,7 +31,7 @@ export default function MindPage() {
       <PageHeader title="DANG Mind" kicker="Mood, energy & wellbeing" description="A private space to notice how you're doing. Nothing here is a diagnosis or a score of your worth." />
       {support && (
         <Notice tone="warning" title="It looks like things have been hard lately">
-          You&apos;ve recorded low mood on several recent days. Talking to someone you trust, your GP, or a support line can help.{info.crisis ? ` In Australia, Lifeline is available 24/7 on ${info.crisis}.` : ""} If you&apos;re in danger, call {info.emergency}. DANG IT. isn&apos;t a replacement for people or professional care.
+          You&apos;ve recorded low mood on several recent days. Talking to someone you trust, your GP, or a support line can help.{info.crisis?.length ? ` Support lines: ${info.crisis.map((c) => `${c.name} ${c.number}`).join(", ")}.` : ""} If you&apos;re in danger, call {info.emergency}. DANG IT. isn&apos;t a replacement for people or professional care.
         </Notice>
       )}
       {!recent.length ? (

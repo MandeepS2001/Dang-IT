@@ -159,3 +159,21 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
   .print-area * { color: #000 !important; }
   .print-card { border: 1px solid #ccc !important; break-inside: avoid; }
 }
+
+/* Privacy mode: health numbers are blurred until hovered, focused or tapped. */
+html[data-privacy="on"] main .tabular-nums,
+html[data-privacy="on"] main [data-sensitive] {
+  filter: blur(6px);
+  transition: filter 0.15s;
+}
+html[data-privacy="on"] main .tabular-nums:hover,
+html[data-privacy="on"] main .tabular-nums:active,
+html[data-privacy="on"] main [data-sensitive]:hover,
+html[data-privacy="on"] main [data-sensitive]:focus-within,
+html[data-privacy="on"] main *:focus-within > .tabular-nums {
+  filter: none;
+}
+@media print {
+  html[data-privacy="on"] main .tabular-nums,
+  html[data-privacy="on"] main [data-sensitive] { filter: none; }
+}
