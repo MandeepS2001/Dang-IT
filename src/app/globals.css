@@ -154,7 +154,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .blur-private { filter: blur(18px); }
 
 @media print {
-  nav, header, .no-print, button { display: none !important; }
-  body { background: #fff; color: #000; }
+  nav, header, aside, footer, [role="tablist"], .no-print, button, form { display: none !important; }
+  body, .print-area { background: #fff !important; color: #000 !important; }
+  .print-area * { color: #000 !important; }
   .print-card { border: 1px solid #ccc !important; break-inside: avoid; }
 }
