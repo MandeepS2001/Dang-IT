@@ -17,7 +17,7 @@ export default function RecoveryPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="DANG Recovery" kicker="Physiotherapy & rehabilitation" description="Record and follow the programme your healthcare professional gave you. DANG IT. never changes it." >
+      <PageHeader title="Physio & recovery" kicker="DANG Recovery" description="Record and follow the programme your healthcare professional gave you. DANG IT. never changes it." >
         <Button variant="primary" onClick={() => setEditing({ title: "", status: "active", exercises: [], questions: [], provenance: "physio_provided" })}>Add programme</Button>
       </PageHeader>
       <Notice tone="info">This isn&apos;t an automated rehabilitation service. Sets, reps, holds and resistance are only ever what you enter from your clinician — they&apos;re never increased automatically. If symptoms pass the threshold your clinician gave you, stop and contact them.</Notice>

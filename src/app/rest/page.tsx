@@ -35,7 +35,7 @@ export default function RestPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="DANG Rest" kicker="Sleep & recovery" description="Sleep whenever your life allows — day or night. Small, gradual changes count." />
+      <PageHeader title="Sleep" kicker="DANG Rest" description="Sleep whenever your life allows — day or night. Small, gradual changes count." />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={existing ? "Last night (edit)" : "Log last sleep"}>
           <div className="grid grid-cols-2 gap-2">

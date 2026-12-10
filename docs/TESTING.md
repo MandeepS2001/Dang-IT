@@ -9,7 +9,7 @@ These are the suites that were actually run in the development container (Node 2
 | Cross-account RLS | `npm run test:rls` | **27 passed, 0 failed** |
 | Production build | `npm run build` | Succeeds |
 | Bundle secret and canary scan | `npm run check:bundle` | **PASS**: 703 files, 6 secret patterns, private canaries checked |
-| Browser end-to-end | `npm run test:e2e` | **18 passed, 0 failed** (run twice in a row) |
+| Browser end-to-end | `npm run test:e2e` | **21 passed, 0 failed** |
 
 ## Unit tests (`tests/`)
 

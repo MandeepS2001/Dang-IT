@@ -29,7 +29,7 @@ export default function ProgressPage() {
   const [tab, setTab] = useState<"weight" | "measurements" | "photos" | "victories">(settings.features.weight ? "weight" : "victories");
   return (
     <div>
-      <PageHeader title="DANG Progress" kicker="Progress" description="Progress looks different on everyone. You are more than a number." />
+      <PageHeader title="Progress" kicker="DANG Progress" description="Progress looks different on everyone. You are more than a number." />
       <Tabs label="Progress sections" value={tab} onChange={setTab} tabs={[{ value: "weight", label: "Weight" }, { value: "measurements", label: "Measurements" }, { value: "photos", label: "Photos" }, { value: "victories", label: "Victories" }]} />
       {tab === "weight" && <Weight />}
       {tab === "measurements" && <Measurements />}

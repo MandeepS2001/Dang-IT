@@ -14,7 +14,7 @@ export default function TogetherPage() {
   const { mode } = useApp();
   return (
     <div className="space-y-6">
-      <PageHeader kicker="You" title="DANG Together" description="Optional, private support with a partner, friend or family member. Mutual support — never surveillance, never body comparisons, never leaderboards." />
+      <PageHeader kicker="You" title="Together" description="Optional, private support with a partner, friend or family member. Mutual support — never surveillance, never body comparisons, never leaderboards." />
       {mode === "local" ? (
         <Notice tone="info" title="Not available on this device-only version">
           Together needs secure accounts and server-enforced sharing permissions, which only exist in the cloud version (Supabase with Row Level Security). This copy of DANG IT. stores everything on this device, so there is no safe way to share yet. Nothing here pretends to send invitations.

@@ -30,7 +30,7 @@ export default function InsightsPage() {
   const [tab, setTab] = useState<"reports" | "relationships" | "reviews">("reports");
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Insights" title="DANG Insights" description="Built only from what you've logged. Missing days are shown as not recorded — never as failure." />
+      <PageHeader kicker="Insights" title="Insights & reviews" description="Built only from what you've logged. Missing days are shown as not recorded — never as failure." />
       <Tabs label="Insights sections" value={tab} onChange={setTab} tabs={[{ value: "reports", label: "Reports" }, { value: "relationships", label: "Relationships" }, { value: "reviews", label: "Weekly & monthly reviews" }]} />
       {tab === "reports" && <Reports />}
       {tab === "relationships" && <Relationships />}

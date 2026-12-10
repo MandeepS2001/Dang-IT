@@ -18,7 +18,7 @@ export default function FuelPage() {
   const [tab, setTab] = useState<"log" | "targets" | "water">("log");
   return (
     <div>
-      <PageHeader title="DANG Fuel" kicker="Nutrition" description="Track as much or as little as suits you. No food is good or bad here, and food never has to be earned." >
+      <PageHeader title="Food" kicker="DANG Fuel" description="Track as much or as little as suits you. No food is good or bad here, and food never has to be earned." >
         <Link href="/fuel/plan" className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-semibold hover:bg-surface-2">Meal planner & groceries</Link>
       </PageHeader>
       <Tabs label="Fuel sections" value={tab} onChange={setTab} tabs={[{ value: "log", label: "Food log" }, { value: "water", label: "Water" }, { value: "targets", label: "Targets & mode" }]} />

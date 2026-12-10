@@ -866,6 +866,10 @@ export interface Settings extends BaseRecord {
   blurPhotos: boolean;
   weekStartsOn: 0 | 1;
   hydrationQuick: number[];
+  /** "simple" (default) shows a short Today; "full" shows the customisable dashboard. */
+  todayView?: "simple" | "full";
+  /** Show every screen in the menu instead of the everyday few. */
+  showAllNav?: boolean;
 }
 
 export interface AuditEvent extends BaseRecord {

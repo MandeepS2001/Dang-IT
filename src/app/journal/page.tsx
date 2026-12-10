@@ -38,7 +38,7 @@ export default function JournalPage() {
   };
   return (
     <div className="space-y-4">
-      <PageHeader title="DANG Journal" kicker="Private reflections" description="Private by default. Journal entries are never sent to an AI service unless you explicitly allow it in AI permissions." />
+      <PageHeader title="Journal" kicker="DANG Journal" description="Private by default. Journal entries are never sent to an AI service unless you explicitly allow it in AI permissions." />
       <Card title={draft.id ? "Edit entry" : "New entry"}>
         <div className="mb-2 flex flex-wrap gap-2">{PROMPTS.map((p) => <button key={p} type="button" className="rounded-full border border-line px-3 py-1 text-xs hover:bg-surface-2" onClick={() => setDraft({ ...draft, prompt: p, title: draft.title || p })}>{p}</button>)}</div>
         <div className="grid gap-2 sm:grid-cols-3">

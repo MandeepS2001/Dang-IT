@@ -48,6 +48,7 @@ export default function Onboarding() {
   const router = useRouter();
   const [step, setStep] = useState(profile.onboardingStep ?? 0);
   const [p, setP] = useState<Profile>(profile);
+  const pState = p;
   const [custom, setCustom] = useState("");
   const [story, setStory] = useState("");
   const [extracted, setExtracted] = useState<(ExtractedItem & { keep: boolean })[]>([]);
@@ -75,7 +76,8 @@ export default function Onboarding() {
     window.scrollTo({ top: 0 });
   };
 
-  const finish = async () => {
+  const finish = async (extra: Partial<Profile> = {}) => {
+    const p = { ...pState, ...extra };
     // Create goal records for chosen goals that don't exist yet
     for (const [i, key] of p.goals.entries()) {
       const opt = GOAL_OPTIONS.find((g) => g.key === key);
@@ -190,6 +192,10 @@ export default function Onboarding() {
           <p className="text-sm text-muted">Only what's needed. Each field says why it's asked. Skip anything you'd rather not share.</p>
           <Input label="Preferred name" value={p.preferredName} onChange={(e) => setP({ ...p, preferredName: e.target.value })} />
           <Toggle label="I am 18 or older" description="DANG IT. is currently for adults only. Features for younger people need extra safeguarding first." checked={p.ageVerifiedAdult} onChange={(v) => setP({ ...p, ageVerifiedAdult: v })} />
+          <details className="rounded-2xl border border-line p-4">
+            <summary className="cursor-pointer font-semibold">More about you (optional)</summary>
+            <p className="mt-1 text-xs text-muted">Units, region and details used for estimates. The defaults are fine, and you can change them later in Settings.</p>
+            <div className="mt-3 space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <Input label="Age (optional)" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} hint="Used only for energy estimates." />
             <Input label="Date of birth (optional)" type="date" value={p.dateOfBirth ?? ""} onChange={(e) => setP({ ...p, dateOfBirth: e.target.value || undefined })} hint="If given, your age updates automatically." />
@@ -207,8 +213,10 @@ export default function Onboarding() {
             <Input label="Time zone" hint="Days are grouped in your local time." value={p.timeZone} onChange={(e) => setP({ ...p, timeZone: e.target.value })} />
             <Input label="Location (optional)" value={p.locationLabel ?? ""} onChange={(e) => setP({ ...p, locationLabel: e.target.value })} />
           </div>
+            </div>
+          </details>
           {!p.ageVerifiedAdult && <Notice tone="warning">Please confirm you're 18 or over to continue.</Notice>}
-          <Nav onBack={() => go(0)} nextDisabled={!p.ageVerifiedAdult} onNext={async () => { await persist({ ageAtSetup: num(age), ageRecordedOn: num(age) ? today : undefined, heightCm: num(height) }, 2); setStep(2); }} />
+          <Nav onBack={() => go(0)} nextDisabled={!p.ageVerifiedAdult} onNext={async () => { await persist({ ageAtSetup: num(age), ageRecordedOn: num(age) ? today : undefined, heightCm: num(height) }, 2); setStep(2); }} onSkip={p.ageVerifiedAdult ? () => void finish({ ageAtSetup: num(age), ageRecordedOn: num(age) ? today : undefined, heightCm: num(height) }) : undefined} nextLabel="Tell DANG IT. more" />
         </section>
       )}
 
@@ -242,7 +250,7 @@ export default function Onboarding() {
           </div>
           <Toggle label="I usually sleep during the day" checked={!!p.sleepSchedule.sleepsDuringDay} onChange={(v) => setP({ ...p, sleepSchedule: { ...p.sleepSchedule, sleepsDuringDay: v } })} />
           <LifestyleFacts />
-          <Nav onBack={() => go(1)} onNext={() => go(3)} />
+          <Nav onBack={() => go(1)} onNext={() => go(3)} onSkip={() => void finish()} />
         </section>
       )}
 
@@ -290,7 +298,7 @@ export default function Onboarding() {
           </fieldset>
           <PreferenceFact label="Activities you enjoy" factKey="enjoyed_activities" domain="training" />
           <PreferenceFact label="Activities you'd rather avoid" factKey="disliked_activities" domain="training" />
-          <Nav onBack={() => go(2)} onNext={() => go(4)} />
+          <Nav onBack={() => go(2)} onNext={() => go(4)} onSkip={() => void finish()} />
         </section>
       )}
 
@@ -341,7 +349,7 @@ export default function Onboarding() {
               </div>
             </div>
           )}
-          <Nav onBack={() => go(3)} onNext={() => go(5)} />
+          <Nav onBack={() => go(3)} onNext={() => go(5)} onSkip={() => void finish()} />
         </section>
       )}
 
@@ -362,7 +370,7 @@ export default function Onboarding() {
             <Toggle label="Private progress photos" description="Stored only on this device. Never analysed or shared." checked={photosOn} onChange={setPhotosOn} />
             <Toggle label="Nutrition tracking" description="You'll choose a style — from full macros to no numbers at all." checked={nutritionOn} onChange={setNutritionOn} />
           </div>
-          <Nav onBack={() => go(4)} onNext={finish} nextLabel="Conquer your day" />
+          <Nav onBack={() => go(4)} onNext={() => void finish()} nextLabel="Conquer your day" />
         </section>
       )}
       <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} title="Import a private profile" />
@@ -370,13 +378,21 @@ export default function Onboarding() {
   );
 }
 
-function Nav({ onBack, onNext, nextDisabled, nextLabel = "Continue" }: { onBack?: () => void; onNext: () => void; nextDisabled?: boolean; nextLabel?: string }) {
+function Nav({ onBack, onNext, onSkip, nextDisabled, nextLabel = "Continue" }: { onBack?: () => void; onNext: () => void; onSkip?: () => void; nextDisabled?: boolean; nextLabel?: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 pt-4">
-      {onBack ? <Button variant="ghost" onClick={onBack}>Back</Button> : <span />}
-      <Button variant="primary" size="lg" onClick={onNext} disabled={nextDisabled}>
-        {nextLabel}
-      </Button>
+    <div className="space-y-3 pt-4">
+      {onSkip && (
+        <Button variant="primary" size="lg" className="w-full" onClick={onSkip}>
+          Start using DANG IT.
+        </Button>
+      )}
+      <div className="flex items-center justify-between gap-3">
+        {onBack ? <Button variant="ghost" onClick={onBack}>Back</Button> : <span />}
+        <Button variant={onSkip ? "outline" : "primary"} size={onSkip ? "md" : "lg"} onClick={onNext} disabled={nextDisabled}>
+          {nextLabel}
+        </Button>
+      </div>
+      {onSkip && <p className="text-center text-xs text-muted">You can add the rest any time in Settings. Nothing is assumed about what you skip.</p>}
     </div>
   );
 }

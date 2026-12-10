@@ -8,6 +8,7 @@ import { Badge, Bar, Button, Card, Empty, Modal, NOT_RECORDED, Ring, Stat, Toggl
 import { Sparkline } from "@/components/charts";
 import { SafetyAlertView } from "@/components/safety-alert";
 import { PriorityList } from "@/components/priorities";
+import { QuickLog } from "@/components/quick-log";
 import { daySeed, nextActions, pickMessage } from "@/domain/coach";
 import { READINESS_LABEL } from "@/domain/readiness";
 import { formatDateKey, hmToMinutes, partOfDay, addDays } from "@/domain/time";
@@ -57,6 +58,7 @@ export default function TodayPage() {
     safety: d.safety,
   });
 
+  const simple = settings.todayView !== "full";
   const cards = settings.minimumDay.active ? settings.dashboard.filter((c) => MINIMUM_CARDS.includes(c.key)) : settings.dashboard.filter((c) => c.visible);
 
   return (
@@ -78,21 +80,32 @@ export default function TodayPage() {
           <Button variant={settings.minimumDay.active ? "primary" : "outline"} size="sm" onClick={async () => { await saveSettings({ ...settings, minimumDay: { ...settings.minimumDay, active: !settings.minimumDay.active, since: settings.minimumDay.active ? undefined : new Date().toISOString() } }); toast(settings.minimumDay.active ? "Welcome back. Pick up wherever suits you." : "Minimum Day on. Just the essentials."); }}>
             <Moon className="h-4 w-4" aria-hidden /> {settings.minimumDay.active ? "End Minimum Day" : "Minimum Day"}
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setCustomise(true)}>
-            <Settings2 className="h-4 w-4" aria-hidden /> Customise
-          </Button>
+          {!simple && (
+            <Button variant="ghost" size="sm" onClick={() => setCustomise(true)}>
+              <Settings2 className="h-4 w-4" aria-hidden /> Customise
+            </Button>
+          )}
         </div>
       </header>
 
       {d.safety && <SafetyAlertView alert={d.safety} />}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {cards.map((c) => (
-          <div key={c.key} className={cx(c.size === "l" && "md:col-span-2 xl:col-span-2", c.size === "m" && "", "min-w-0")}>
-            <DashCard k={c.key} />
+      {simple ? (
+        <SimpleToday />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {cards.map((c) => (
+              <div key={c.key} className={cx(c.size === "l" && "md:col-span-2 xl:col-span-2", c.size === "m" && "", "min-w-0")}>
+                <DashCard k={c.key} />
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+          <div className="pt-2 text-center">
+            <Button variant="ghost" size="sm" onClick={() => void saveSettings({ ...settings, todayView: "simple" })}>Switch to the simple view</Button>
+          </div>
+        </>
+      )}
       <CustomiseDialog open={customise} onClose={() => setCustomise(false)} />
     </div>
   );
@@ -135,6 +148,105 @@ function DashCard({ k }: { k: DashboardCardKey }) {
   }
 }
 
+/**
+ * The default Today: how you feel, what matters today, a few one-tap logs,
+ * and only the cards that have something in them. Everything else is one tap
+ * away in the full dashboard or the menu.
+ */
+function SimpleToday() {
+  const app = useApp();
+  const d = useDerived();
+  const { data, today, settings, saveSettings, create, update, weekday } = app;
+  const [quick, setQuick] = useState(false);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const actions = useNextActions(dismissed).filter((a) => a.key !== "checkin" && a.key !== "breathe");
+  const next = actions[0];
+  const c = d.checkin;
+  const activeMeds = data.medications.some((m) => m.status === "active");
+  const habitsDue = data.habits.some((h) => h.status === "active" && h.startOn <= today && (h.frequency !== "days" || h.days?.includes(weekday)));
+  const physio = data.physioProgrammes.some((p) => p.status === "active");
+  const workoutDone = data.workouts.some((w) => w.on === today && w.status !== "active");
+
+  async function feel(level: "low" | "okay" | "good") {
+    const v = level === "low" ? 3 : level === "okay" ? 6 : 8;
+    const patch = { physicalEnergy: v, mentalEnergy: v, mood: v };
+    if (c) await update("checkins", { ...c, ...patch });
+    else await create("checkins", { on: today, tags: [], symptomFlags: [], ...patch });
+    toast(level === "low" ? "Thanks. Today can be a lighter day." : "Thanks. Noted.");
+  }
+
+  const soFar: string[] = [];
+  if (d.water) soFar.push(`${(d.water / 1000).toFixed(1)} L water`);
+  if (d.foodToday.length) soFar.push(`${d.foodToday.length} food ${d.foodToday.length === 1 ? "entry" : "entries"}`);
+  if (workoutDone) soFar.push("workout done");
+  if (d.sleepToday?.durationMinutes) soFar.push(`${(d.sleepToday.durationMinutes / 60).toFixed(1)} h sleep`);
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-4">
+      <Card title="How are you feeling?" icon={<Brain className="h-4 w-4" />} tone="wellbeing">
+        <div className="grid grid-cols-3 gap-2">
+          {(["low", "okay", "good"] as const).map((l) => {
+            const v = l === "low" ? 3 : l === "okay" ? 6 : 8;
+            const on = c?.physicalEnergy === v && c?.mood === v;
+            return (
+              <button key={l} type="button" aria-pressed={on} onClick={() => void feel(l)} className={cx("min-h-12 rounded-2xl border text-sm font-semibold capitalize", on ? "border-brand bg-brand/15" : "border-line hover:bg-surface-2")}>
+                {l}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          {c ? <>Readiness: {READINESS_LABEL[d.readiness.level]}. </> : null}
+          <Link href="/check-in" className="underline">Full check-in</Link> if you want to add sleep, stress or symptoms.
+        </p>
+      </Card>
+
+      <Card title="Today" icon={<Flag className="h-4 w-4" />} tone="brand">
+        {next && (
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-muted">Next up</p>
+              <p className="font-semibold leading-snug">{next.title}</p>
+            </div>
+            <div className="flex shrink-0 gap-1">
+              {next.href && <Link href={next.href} className="inline-flex min-h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-brand-fg">Go</Link>}
+              {next.key !== "safety" && <Button size="sm" variant="ghost" onClick={() => setDismissed((x) => [...x, next.key])} aria-label="Suggest something else">Skip</Button>}
+            </div>
+          </div>
+        )}
+        <PriorityList compact />
+      </Card>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <QuickTile icon={<Droplet className="h-5 w-5" />} label={`+${settings.hydrationQuick[0] ?? 250} ml water`} onClick={async () => { const ml = settings.hydrationQuick[0] ?? 250; await create("hydration", { on: today, at: new Date().toISOString(), ml, beverage: "water" }); toast(`+${ml} ml`); }} />
+        {settings.features.nutrition && <QuickTile icon={<UtensilsCrossed className="h-5 w-5" />} label="Log food" href="/fuel" />}
+        <QuickTile icon={<Dumbbell className="h-5 w-5" />} label="Workout" href="/strong" />
+        <QuickTile icon={<Sparkles className="h-5 w-5" />} label="Log something" onClick={() => setQuick(true)} />
+      </div>
+
+      {activeMeds && <MedsCard />}
+      {habitsDue && <HabitsCard />}
+      {physio && <PhysioCard />}
+
+      {soFar.length > 0 && <p className="text-center text-sm text-muted">So far today: {soFar.join(" · ")}</p>}
+
+      <div className="pt-2 text-center">
+        <Button variant="ghost" size="sm" onClick={() => void saveSettings({ ...settings, todayView: "full" })}>Show the full dashboard</Button>
+      </div>
+      <QuickLog open={quick} onClose={() => setQuick(false)} />
+    </div>
+  );
+}
+
+function QuickTile({ icon, label, href, onClick }: { icon: React.ReactNode; label: string; href?: string; onClick?: () => void }) {
+  const cls = "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-2 text-center text-sm font-semibold hover:bg-surface-2";
+  return href ? (
+    <Link href={href} className={cls}>{icon}{label}</Link>
+  ) : (
+    <button type="button" onClick={onClick} className={cls}>{icon}{label}</button>
+  );
+}
+
 function ConquerCard() {
   return (
     <Card title="Conquer Your Day" icon={<Flag className="h-4 w-4" />} tone="brand" action={<Link href="/conquer" className="text-xs font-semibold text-muted hover:text-fg">Open</Link>}>
@@ -143,12 +255,10 @@ function ConquerCard() {
   );
 }
 
-function NextActionCard() {
+function useNextActions(dismissedLocal: string[], minutes?: number) {
   const app = useApp();
   const d = useDerived();
   const { data, today, nowHM, profile, settings, create } = app;
-  const [dismissed, setDismissed] = useState<string[]>([]);
-  const [minutes, setMinutes] = useState<number | undefined>(d.checkin?.availableMinutes);
   const tomorrowAppt = data.appointments.find((a) => a.on === addDays(today, 1));
   const options = nextActions({
     now: nowHM,
@@ -168,10 +278,20 @@ function NextActionCard() {
     plannedWorkout: d.plannedDay?.label,
     physioDue: data.physioProgrammes.some((p) => p.status === "active"),
     hasLoggedLunch: d.foodToday.some((f) => f.slot === "lunch"),
-    dismissed: [...dismissed, ...data.recFeedback.filter((r) => r.on === today && r.kind === "next_action" && (r.response === "rejected" || r.response === "snoozed")).map((r) => r.itemKey)],
+    dismissed: [...dismissedLocal, ...data.recFeedback.filter((r) => r.on === today && r.kind === "next_action" && (r.response === "rejected" || r.response === "snoozed")).map((r) => r.itemKey)],
     availableMinutes: minutes,
     appointmentTomorrow: tomorrowAppt?.title,
   });
+  return options;
+}
+
+function NextActionCard() {
+  const app = useApp();
+  const d = useDerived();
+  const { today, create } = app;
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const [minutes, setMinutes] = useState<number | undefined>(d.checkin?.availableMinutes);
+  const options = useNextActions(dismissed, minutes);
   const top = options[0];
   return (
     <Card title="Next best action" icon={<Zap className="h-4 w-4" />} tone="brand">

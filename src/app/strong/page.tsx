@@ -22,7 +22,7 @@ export default function StrongPage() {
   const [tab, setTab] = useState<"today" | "programmes" | "library" | "history">("today");
   return (
     <div>
-      <PageHeader title="DANG Strong" kicker="Strength & workouts" description="Every exercise is checked against what you've recorded about your body before it's suggested." />
+      <PageHeader title="Training" kicker="DANG Strong" description="Every exercise is checked against what you've recorded about your body before it's suggested." />
       <Tabs label="Strong sections" value={tab} onChange={setTab} tabs={[{ value: "today", label: "Today" }, { value: "programmes", label: "Programmes" }, { value: "library", label: "Exercise library" }, { value: "history", label: "History & strength" }]} />
       {tab === "today" && <TodayTraining />}
       {tab === "programmes" && <Programmes />}

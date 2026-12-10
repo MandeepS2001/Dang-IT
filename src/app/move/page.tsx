@@ -48,7 +48,7 @@ export default function MovePage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="DANG Move" kicker="Activity & movement" description="Movement on your terms. Your own baseline matters more than anyone else's number." />
+      <PageHeader title="Movement & steps" kicker="DANG Move" description="Movement on your terms. Your own baseline matters more than anyone else's number." />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Log activity">
           <form className="grid grid-cols-2 gap-2" onSubmit={async (e) => { e.preventDefault(); const rec = { on: today, kind, minutes: num(mins), steps: num(steps), distanceKm: num(km), source: "manual" as const }; if (!rec.minutes && !rec.steps && !rec.distanceKm) return toast("Add minutes, steps or distance", "danger"); await create("activities", rec); setMins(""); setSteps(""); setKm(""); toast("Logged"); }}>

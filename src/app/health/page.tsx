@@ -18,7 +18,7 @@ export default function HealthPage() {
   const [tab, setTab] = useState<Tab>("overview");
   return (
     <div>
-      <PageHeader title="DANG Health" kicker="Personal health record" description="Organise your health information. DANG IT. doesn't diagnose, and it never changes medication — that's for you and your clinicians." />
+      <PageHeader title="Health & meds" kicker="DANG Health" description="Organise your health information. DANG IT. doesn't diagnose, and it never changes medication — that's for you and your clinicians." />
       <Tabs label="Health sections" value={tab} onChange={setTab} tabs={[{ value: "overview", label: "Conditions & allergies" }, { value: "medications", label: "Medications" }, { value: "labs", label: "Blood tests" }, { value: "trackers", label: "Symptom trackers" }, { value: "appointments", label: "Appointments" }, { value: "prep", label: "Appointment prep" }]} />
       {tab === "overview" && <Overview />}
       {tab === "medications" && <Medications />}

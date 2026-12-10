@@ -28,7 +28,7 @@ export default function MindPage() {
   const actEnergy = pearson(pairByDay(Object.values(data.activities.reduce<Record<string, { on: string; value: number }>>((a, x) => { if (x.kind !== "driving") { a[x.on] ??= { on: x.on, value: 0 }; a[x.on].value += x.minutes ?? 0; } return a; }, {})), data.checkins.filter((c) => c.physicalEnergy != null).map((c) => ({ on: c.on, value: c.physicalEnergy! }))));
   return (
     <div className="space-y-4">
-      <PageHeader title="DANG Mind" kicker="Mood, energy & wellbeing" description="A private space to notice how you're doing. Nothing here is a diagnosis or a score of your worth." />
+      <PageHeader title="Mood & energy" kicker="DANG Mind" description="A private space to notice how you're doing. Nothing here is a diagnosis or a score of your worth." />
       {support && (
         <Notice tone="warning" title="It looks like things have been hard lately">
           You&apos;ve recorded low mood on several recent days. Talking to someone you trust, your GP, or a support line can help.{info.crisis?.length ? ` Support lines: ${info.crisis.map((c) => `${c.name} ${c.number}`).join(", ")}.` : ""} If you&apos;re in danger, call {info.emergency}. DANG IT. isn&apos;t a replacement for people or professional care.

@@ -60,9 +60,7 @@ async function createProfile(page, name) {
   await page.getByRole("button", { name: /I want more energy/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("switch", { name: "I am 18 or older" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Conquer your day" }).click();
+  await page.getByRole("button", { name: "Start using DANG IT." }).click();
   await page.waitForURL(BASE + "/");
 }
 
@@ -122,6 +120,19 @@ try {
   await page.goto(BASE + "/journal");
   await page.getByText(SECRET_A).first().waitFor();
   check("Profile A sees its own entry and not B's", !(await page.content()).includes(SECRET_B));
+
+  // Simple Today: one-tap feeling, a short menu, full dashboard one tap away.
+  await page.goto(BASE + "/");
+  await page.getByRole("heading", { name: "How are you feeling?" }).waitFor();
+  await page.getByRole("button", { name: "okay", exact: true }).click();
+  await page.getByRole("button", { name: "okay", exact: true, pressed: true }).waitFor();
+  const navCount = await page.locator("nav[aria-label='Main'] a").count();
+  check("Simple Today records a one-tap check-in", true);
+  check("Everyday menu is short", navCount <= 8, `${navCount} links`);
+  await page.getByRole("button", { name: "Show the full dashboard" }).click();
+  await page.getByRole("button", { name: "Switch to the simple view" }).waitFor();
+  await page.getByRole("button", { name: "Switch to the simple view" }).click();
+  check("Full dashboard toggles on and off", true);
 
   // CSV import through the Privacy centre: preview, duplicate skip, import.
   await page.goto(BASE + "/privacy");

@@ -77,30 +77,49 @@ export function Shell({ children }: { children: ReactNode }) {
   const shortcutHrefs = store.settings?.shortcuts?.length ? store.settings.shortcuts : ["/", "/fuel", "/strong"];
   const primaryMobile = shortcutHrefs.map((h) => items.find((n) => n.href === h)).filter((n): n is NonNullable<typeof n> => Boolean(n)).slice(0, 3);
 
+  const showAll = !!store.settings?.showAllNav;
+  const toggleAll = () => store.settings && void store.saveSettings({ ...store.settings, showAllNav: !showAll });
+  const navLink = (n: (typeof items)[number]) => {
+    const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
+    return (
+      <li key={n.href}>
+        <Link href={n.href} aria-current={active ? "page" : undefined} className={cx("flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm", active ? "bg-surface-2 font-semibold text-fg" : "text-muted hover:bg-surface-2 hover:text-fg")}>
+          <n.icon className={cx("h-4 w-4 shrink-0", active && "text-brand")} aria-hidden />
+          {n.label}
+        </Link>
+      </li>
+    );
+  };
+  const coreItems = items.filter((n) => n.core && n.href !== "/settings");
+  const onOtherPage = !showAll && !items.some((n) => n.core && (n.href === "/" ? pathname === "/" : pathname.startsWith(n.href))) && pathname !== "/";
+  const current = onOtherPage ? items.find((n) => n.href !== "/" && pathname.startsWith(n.href)) : undefined;
+
   const navList = (
     <nav aria-label="Main" className="flex flex-col gap-5">
-      {GROUPS.map((g) => {
-        const groupItems = items.filter((n) => n.group === g);
-        if (!groupItems.length) return null;
-        return (
-          <div key={g}>
-            <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">{g}</p>
-            <ul className="flex flex-col">
-              {groupItems.map((n) => {
-                const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
-                return (
-                  <li key={n.href}>
-                    <Link href={n.href} aria-current={active ? "page" : undefined} className={cx("flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm", active ? "bg-surface-2 font-semibold text-fg" : "text-muted hover:bg-surface-2 hover:text-fg")}>
-                      <n.icon className={cx("h-4 w-4 shrink-0", active && "text-brand")} aria-hidden />
-                      {n.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        );
-      })}
+      {!showAll ? (
+        <ul className="flex flex-col">
+          {coreItems.map(navLink)}
+          {current && navLink(current)}
+        </ul>
+      ) : (
+        GROUPS.map((g) => {
+          const groupItems = items.filter((n) => n.group === g);
+          if (!groupItems.length) return null;
+          return (
+            <div key={g}>
+              <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">{g}</p>
+              <ul className="flex flex-col">{groupItems.map(navLink)}</ul>
+            </div>
+          );
+        })
+      )}
+      <div className="flex flex-col">
+        {!showAll && <ul className="flex flex-col">{items.filter((n) => n.href === "/settings").map(navLink)}</ul>}
+        <button type="button" onClick={toggleAll} aria-expanded={showAll} className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-left text-sm text-muted hover:bg-surface-2 hover:text-fg">
+          <Menu className="h-4 w-4 shrink-0" aria-hidden />
+          {showAll ? "Show fewer" : "More"}
+        </button>
+      </div>
     </nav>
   );
 
