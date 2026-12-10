@@ -44,7 +44,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   useEffect(() => setMenu(false), [pathname]);
 
-  const needsOnboarding = store.status === "ready" && !store.profile?.onboardingCompletedAt && pathname !== "/onboarding";
+  const needsOnboarding = store.status === "ready" && !!store.profile && !store.profile.onboardingCompletedAt && pathname !== "/onboarding";
   useEffect(() => {
     if (needsOnboarding) router.replace("/onboarding");
   }, [needsOnboarding, router]);

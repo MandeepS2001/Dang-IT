@@ -92,6 +92,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const weekday = localWeekday(clock, tz);
 
   const open = useCallback(async (id: string) => {
+    setStatus("loading");
     repoRef.current?.close();
     repoRef.current = undefined;
     setData(emptyData());
@@ -203,6 +204,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const switchProfile = useCallback(
     async (id: string | null) => {
+      setStatus("loading");
       repoRef.current?.close();
       repoRef.current = undefined;
       setData(emptyData());
@@ -219,6 +221,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const deleteProfile = useCallback(async (id: string) => {
     if (id === profileId) {
+      setStatus("loading");
       repoRef.current?.close();
       repoRef.current = undefined;
       setData(emptyData());
