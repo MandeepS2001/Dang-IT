@@ -65,7 +65,7 @@ export default function MovePage() {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-subtle">Wearable and phone step sync isn&apos;t available in the web app. CSV import is available in the Privacy centre.</p>
+          <p className="mt-2 text-xs text-subtle">Wearable and phone step sync isn&apos;t available in the web app. You can import steps from a CSV file in the Privacy centre.</p>
         </Card>
         <Card title="I have…">
           <div className="flex flex-wrap gap-2">

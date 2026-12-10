@@ -26,7 +26,18 @@ const check = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
 };
 
-const server = spawn("npx", ["next", "start", "-p", String(PORT), "-H", "127.0.0.1"], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ANTHROPIC_API_KEY: "" } });
+// Refuse to run against a server that is already listening (it may be serving an old build).
+try {
+  await fetch(BASE + "/");
+  console.error(`Port ${PORT} is already in use. Stop that server or set E2E_PORT.`);
+  process.exit(2);
+} catch {}
+
+// Start Next directly (not through npx) in its own process group so the whole
+// group can be stopped at the end and no orphaned server survives.
+const server = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-p", String(PORT), "-H", "127.0.0.1"], { stdio: ["ignore", "pipe", "pipe"], detached: true, env: { ...process.env, ANTHROPIC_API_KEY: "" } });
+const stopServer = () => { try { process.kill(-server.pid, "SIGTERM"); } catch {} };
+process.on("exit", stopServer);
 let serverLog = "";
 server.stdout.on("data", (d) => (serverLog += d));
 server.stderr.on("data", (d) => (serverLog += d));
@@ -112,6 +123,28 @@ try {
   await page.getByText(SECRET_A).first().waitFor();
   check("Profile A sees its own entry and not B's", !(await page.content()).includes(SECRET_B));
 
+  // CSV import through the Privacy centre: preview, duplicate skip, import.
+  await page.goto(BASE + "/privacy");
+  await page.getByLabel("What's in the file").selectOption("steps");
+  const csv = "date,steps\n2026-11-01,8000\n2026-11-02,9100\n2026-11-02,9100\n2026-11-03,oops\n";
+  await page.locator("input[type=file][accept*=csv]").setInputFiles({ name: "steps.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.getByText(/2 of 4 rows ready to import/).waitFor();
+  await page.getByRole("button", { name: "Import 2" }).click();
+  await page.getByText("Imported 2 steps entries.").first().waitFor();
+  const stored = await page.evaluate(async () => {
+    const list = await indexedDB.databases();
+    const out = [];
+    for (const d of list.filter((x) => x.name?.startsWith("dangit-p-"))) {
+      const db = await new Promise((res, rej) => { const r = indexedDB.open(d.name); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      if (!db.objectStoreNames.contains("activities")) { db.close(); continue; }
+      const rows = await new Promise((res) => { const r = db.transaction("activities").objectStore("activities").getAll(); r.onsuccess = () => res(r.result); });
+      out.push(rows.filter((x) => x.source === "import").length);
+      db.close();
+    }
+    return out;
+  });
+  check("CSV import stores rows in the active profile only", stored.filter((n) => n > 0).length === 1 && stored.includes(2), JSON.stringify(stored));
+
   // Delete profile B and confirm its database is gone.
   await lockAndSwitch(page);
   const before = await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name));
@@ -158,7 +191,7 @@ try {
   if (process.env.E2E_DEBUG_SHOT) await browser?.contexts()[0]?.pages()[0]?.screenshot({ path: process.env.E2E_DEBUG_SHOT }).catch(() => {});
 } finally {
   await browser?.close();
-  server.kill("SIGTERM");
+  stopServer();
 }
 
 const failed = results.filter((r) => !r.ok).length;

@@ -4,6 +4,8 @@ import { Database, Download, FileUp, History, KeyRound, LogOut, Shield, Sparkles
 import { useApp, useStore } from "@/components/store";
 import { Badge, Button, Card, Grid, Input, Modal, Notice, PageHeader, Toggle, download, toast } from "@/components/ui";
 import { ImportDialog } from "@/components/import-dialog";
+import { CsvImportCard } from "@/components/csv-import-card";
+import { toCSV } from "@/data/bundle";
 import { COLLECTIONS, type CollectionName } from "@/data/collections";
 import type { AIScope } from "@/domain/types";
 
@@ -11,15 +13,6 @@ const SCOPE_LABEL: Record<AIScope, string> = {
   goals: "Goals", schedule: "Schedule", workouts: "Workouts & exclusions", nutrition: "Nutrition", activity: "Activity", sleep: "Sleep",
   health: "Health records", medication: "Medication", injuries: "Injuries & restrictions", journal: "Journal", photos: "Photos", wellbeing: "Mood & energy",
 };
-
-function toCsv(rows: Record<string, unknown>[]): string {
-  const cols = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
-  const esc = (v: unknown) => {
-    const s = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
-}
 
 export default function PrivacyPage() {
   const { data, settings, saveSettings, exportBundle, audit, today, mode, profile } = useApp();
@@ -40,7 +33,7 @@ export default function PrivacyPage() {
   async function exportOne(name: CollectionName, fmt: "json" | "csv") {
     const rows = (data[name] as unknown as Record<string, unknown>[]) ?? [];
     if (fmt === "json") download(`dangit-${name}-${today}.json`, JSON.stringify(await exportBundle("export", [name]), null, 2));
-    else download(`dangit-${name}-${today}.csv`, toCsv(rows), "text/csv");
+    else download(`dangit-${name}-${today}.csv`, toCSV(rows), "text/csv");
     await audit("export", `${name} (${fmt})`);
   }
 
@@ -80,6 +73,8 @@ export default function PrivacyPage() {
             <Button onClick={() => setImportOpen(true)}><FileUp className="h-4 w-4" aria-hidden /> Restore or import</Button>
           </div>
         </Card>
+
+        <CsvImportCard />
 
         <Card title="Privacy settings" icon={<Shield className="h-4 w-4" />}>
           <div className="space-y-3">

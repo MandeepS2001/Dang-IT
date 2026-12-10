@@ -92,7 +92,7 @@ Apply it with `supabase db push`, or paste it into the SQL editor. `npm run test
 - **Android (Chrome):** menu → *Install app*.
 - **Desktop (Chrome or Edge):** the install icon in the address bar.
 
-The service worker only caches static build files, never pages, API responses or personal data. Reminders only appear while the app is open; this version has no background push. Apple Health can't be read directly from a web app. Use CSV import instead.
+The service worker only caches static build files, never pages, API responses or personal data. Reminders only appear while the app is open; this version has no background push. Apple Health can't be read directly from a web app. Use **Privacy centre → Import from CSV** for weight, steps and sleep instead.
 
 ## Backup and restore
 

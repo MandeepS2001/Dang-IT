@@ -10,7 +10,7 @@
 ## Features shown as unavailable rather than faked
 
 - **Together** (partner and family sharing): needs cloud accounts, and the page explains this.
-- **Wearables and Apple Health**: a web app can't read HealthKit. Use CSV import. Native companion app planned.
+- **Wearables and Apple Health**: a web app can't read HealthKit. CSV import for weight, steps and sleep is in the Privacy centre. Native companion app planned.
 - **Barcode scanning and external food databases**: not built. The local food database has typical-value estimates only.
 - **Background push notifications**: reminders only appear while the app is open.
 - **Document and PDF extraction** for lab results and physio sheets: not built. Entry is manual and you can attach files.

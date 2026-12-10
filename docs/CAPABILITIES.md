@@ -6,7 +6,7 @@ Generated from `src/domain/capabilities.ts` by `scripts/gen-docs.mjs`. The same 
 
 | Status | Count |
 |---|---|
-| Implemented | 57 |
+| Implemented | 58 |
 | Implemented — requires configuration | 2 |
 | Requires external integration | 4 |
 | Planned | 6 |
@@ -79,7 +79,8 @@ Generated from `src/domain/capabilities.ts` by `scripts/gen-docs.mjs`. The same 
 | 73 | Lifestyle modes & no-numbers mode | Implemented | src/app/settings |  |  |
 | 74 | Accessibility: contrast, text size, motion, keyboard, chart summaries | Implemented |  |  | Automated axe checks not yet run; manual review required (see docs/TESTING.md). |
 | 76 | PWA manifest, icons, service worker (no private data cached) | Implemented | public/manifest.webmanifest, public/sw.js |  |  |
-| 77 | Wearable / Apple Health sync | Unsupported |  |  | Not possible from a web app. CSV import of weight/activity is a planned upgrade path. |
+| 77 | Wearable / Apple Health direct sync | Unsupported |  |  | Not possible from a web app. Native iOS companion is the upgrade path. |
+| 77, 91 | CSV import of weight, steps and sleep (preview, validation, duplicate skip, marked as imported) | Implemented | src/data/csv-import.ts, src/components/csv-import-card.tsx (Privacy centre) | tests/csv-import.test.ts, scripts/e2e.mjs |  |
 | 80, 91 | Backup, restore, selective import with preview, CSV/JSON export | Implemented | src/app/privacy, src/data/bundle.ts | tests/bundle.test.ts |  |
 | 86 | Application-layer encryption of local data | Planned |  |  | Device mode relies on OS/browser protection. |
 | 87 | Privacy centre | Implemented | src/app/privacy |  |  |

@@ -5,11 +5,11 @@ These are the suites that were actually run in the development container (Node 2
 | Suite | Command | Result |
 |---|---|---|
 | TypeScript | `npm run typecheck` | Passes, no errors |
-| Unit tests | `npm test` | **115 passed, 0 failed** (5 files) |
+| Unit tests | `npm test` | **120 passed, 0 failed** (6 files) |
 | Cross-account RLS | `npm run test:rls` | **27 passed, 0 failed** |
 | Production build | `npm run build` | Succeeds |
 | Bundle secret and canary scan | `npm run check:bundle` | **PASS**: 703 files, 6 secret patterns, private canaries checked |
-| Browser end-to-end | `npm run test:e2e` | **17 passed, 0 failed** |
+| Browser end-to-end | `npm run test:e2e` | **18 passed, 0 failed** (run twice in a row) |
 
 ## Unit tests (`tests/`)
 
@@ -22,6 +22,7 @@ These are the suites that were actually run in the development container (Node 2
   - The AI output check.
 - `core.test.ts` (36): calculators, decimal handling, time zones and daylight saving, rolling averages, correlation thresholds, readiness, medication unit verification, overdose guidance, banned language, allergy filtering, extraction provenance, priorities.
 - `assistant.test.ts` (7): the rule-based assistant using synthetic data only.
+- `csv-import.test.ts` (5): date formats, pound conversion, range checks, duplicate skipping, steps and sleep validation.
 - `bundle.test.ts` (6): import validation, duplicate detection, owner fields removed, size limits, CSV.
 - `schema.test.ts` (44): every collection has a table with RLS that is enabled and forced, plus select and insert policies. There is no seed data, and the storage bucket is private.
 
@@ -46,12 +47,13 @@ These run against a temporary local PostgreSQL 16 cluster, with Supabase's `auth
 - Each profile has its own database.
 - Data persists across a reload.
 - No private text is left in the DOM after lock & switch.
+- CSV import through the Privacy centre: preview, duplicate skip, and rows land only in the active profile.
 - Deleting a profile removes its database.
 - Mobile (390×844): no horizontal overflow on 7 screens, and the bottom navigation is present.
 - The service worker never caches `/api/`.
 - The AI endpoint returns 501 when no provider is configured.
 
-This suite found a real bug, which is now fixed: switching profiles briefly looked like an empty profile and pushed someone who had already finished onboarding back into it.
+This suite found two real problems, both now fixed. First, the test script could leave an old server running, which served a deleted build to the next run. Second, switching profiles briefly looked like an empty profile and pushed someone who had already finished onboarding back into it.
 
 ## Not done yet (do not assume coverage)
 
