@@ -13,7 +13,9 @@
     "test:rls": "node scripts/test-rls.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "gen:schema": "node --no-warnings --experimental-strip-types scripts/gen-schema.mjs",
+    "gen:docs": "node --no-warnings --experimental-strip-types scripts/gen-docs.mjs"
   },
   "engines": {
     "node": ">=20"
